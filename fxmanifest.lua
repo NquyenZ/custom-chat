@@ -3,7 +3,7 @@ game 'gta5'
 
 author 'nquyenZ'
 description 'FiveM Chat'
-version '1.4.1'
+version '1.5'
 
 shared_scripts
 {
@@ -11,7 +11,11 @@ shared_scripts
     'config.lua'
 }
 
-dependency 'ox_lib'
+dependencies
+{
+    'ox_lib',
+    'qbx_core'
+}
 
 ui_page
 {

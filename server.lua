@@ -1,4 +1,6 @@
-QBCore = exports['qb-core']:GetCoreObject()
+local function GetQboxPlayer(playerId)
+    return exports.qbx_core:GetPlayer(playerId)
+end
 
 local function GetPlayersInRange(src, range)
     local players = {}
@@ -55,7 +57,7 @@ RegisterCommand("b", function(source, args)
         return
     end
     
-    local Player = QBCore.Functions.GetPlayer(source)
+    local Player = GetQboxPlayer(source)
 
     if not Player then
         return
@@ -76,7 +78,7 @@ RegisterCommand("me", function(source, args)
         return
     end
 
-    local Player = QBCore.Functions.GetPlayer(source)
+    local Player = GetQboxPlayer(source)
 
     if not Player then
         return
@@ -96,7 +98,7 @@ RegisterCommand("do", function(source, args)
         return
     end
 
-    local Player = QBCore.Functions.GetPlayer(source)
+    local Player = GetQboxPlayer(source)
 
     if not Player then
         return
@@ -116,7 +118,7 @@ RegisterCommand('ame', function(source, args)
         return
     end
 
-    local Player = QBCore.Functions.GetPlayer(source)
+    local Player = GetQboxPlayer(source)
 
     if not Player then
         return
@@ -153,7 +155,7 @@ RegisterCommand('pm', function(source, args)
         return
     end
 
-    local targetPlayer = QBCore.Functions.GetPlayer(target)
+    local targetPlayer = GetQboxPlayer(target)
 
     if not targetPlayer then
         SendClientMessage(source, "{FF6347}[Error]{FFFFFF} Người chơi không tồn tại")
@@ -165,7 +167,12 @@ RegisterCommand('pm', function(source, args)
         return
     end
 
-    local sender = QBCore.Functions.GetPlayer(source)
+    local sender = GetQboxPlayer(source)
+
+    if not sender then
+        return
+    end
+
     local senderName = sender.PlayerData.charinfo.firstname .. " " .. sender.PlayerData.charinfo.lastname
     local targetName = targetPlayer.PlayerData.charinfo.firstname .. " " .. targetPlayer.PlayerData.charinfo.lastname
     local senderText = string.format("{FF8000}(( PM gửi đến %s (%d): %s ))", targetName, target, msg)
@@ -176,16 +183,25 @@ RegisterCommand('pm', function(source, args)
 end)
 
 RegisterCommand("pmconfig", function(source, args, rawCommand)
-    local level = exports['nAdmin']:GetAdminLevel(source)
+    if GetResourceState('nAdmin') == 'started' then
+        local level = exports['nAdmin']:GetAdminLevel(source)
 
-    if level < 4 then
-        SendClientMessage(source, "{FFFFFF}Bạn không phải {FF6347}Admin cấp độ 4{FFFFFF} để có thể sử dụng lệnh này")
-        return
-    end
+        if level < 4 then
+            SendClientMessage(source, "{FFFFFF}Bạn không phải {FF6347}Admin cấp độ 4{FFFFFF} để có thể sử dụng lệnh này")
+            return
+        end
 
-    if not exports['nAdmin']:IsAdminOnDuty(source) then
-        TriggerClientEvent('custom-chat:addMessage', source, "{FFFFFF}Bạn {FF6347}chưa bắt đầu làm việc Admin{FFFFFF} để có thể sử dụng lệnh này")
-        return
+        if not exports['nAdmin']:IsAdminOnDuty(source) then
+            TriggerClientEvent('custom-chat:addMessage', source, "{FFFFFF}Bạn {FF6347}chưa bắt đầu làm việc Admin{FFFFFF} để có thể sử dụng lệnh này")
+            return
+        end
+    else
+        local isAdmin = IsPlayerAceAllowed(source, 'command')
+
+        if not isAdmin then
+            SendClientMessage(source, "{FFFFFF}Bạn không phải {FF6347}Admin{FFFFFF} để có thể sử dụng lệnh này")
+            return
+        end
     end
 
     if #args < 2 then

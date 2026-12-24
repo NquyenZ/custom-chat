@@ -8,6 +8,12 @@ local playerBubbles = {}
 
 local nextCommandUpdate = 0
 
+local function SetTypingIndicator(isTyping)
+    if Config.EnableTypingIndicator then
+        TriggerEvent("dvn-typing:input", isTyping)
+    end
+end
+
 function DrawText3D(x, y, z, text)
     local onScreen, _x, _y = World3dToScreen2d(x, y, z)
 
@@ -113,7 +119,7 @@ RegisterCommand('toggleChat', function()
     if not IsPauseMenuActive() then
         chatActive = true
 
-        TriggerEvent("dvn-typing:input", true)
+        SetTypingIndicator(true)
 
         SetNuiFocus(true, true)
 
@@ -186,7 +192,7 @@ RegisterNUICallback('sendMessage', function(data, cb)
 
     chatActive = false
 
-    TriggerEvent("dvn-typing:input", false)
+    SetTypingIndicator(false)
 
     SetNuiFocus(false, false)
 
@@ -221,7 +227,7 @@ end)
 RegisterNUICallback('closeInput', function(_, cb)
     chatActive = false
 
-    TriggerEvent("dvn-typing:input", false)
+    SetTypingIndicator(false)
 
     SetNuiFocus(false, false)
 
@@ -268,7 +274,7 @@ RegisterNUICallback('getSuggestions', function(data, cb)
     cb('ok')
 end)
 
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+AddEventHandler('QBCore:Client:OnPlayerLoaded', function()
     chatActive = false
 
     SetNuiFocus(false, false)
@@ -285,7 +291,7 @@ RegisterNetEvent('custom-chat:setHidden', function(hidden)
     if chatHidden then
         chatActive = false
         
-        TriggerEvent("dvn-typing:input", false)
+        SetTypingIndicator(false)
 
         SetNuiFocus(false, false)
 
